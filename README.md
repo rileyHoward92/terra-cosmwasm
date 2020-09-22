@@ -8,7 +8,7 @@ Add the following to your smart contract's `Cargo.toml`:
 ​
 ```toml
 [dependencies]
-terra-cosmwasm = { version = "1.0" }
+terra-cosmwasm = { version = "1.2" }
 ```
 ​
 ## Contents
@@ -21,6 +21,8 @@ Currently, the Terra bindings include:
   - Treasury
     - current tax cap for a denomination
     - current tax rate 
+  - Oracle
+    - exchange rates for the given base_denom / quote_denoms
 ​
 - Messages
   - `MsgSwap`
@@ -35,7 +37,7 @@ In order to use the query functions enabled by the bindings, create a `TerraQuer
 ```rust
 // src/contract.rs
 use cosmwasm_std::Coin;
-use terra_cosmwasm::TerraQuerier;
+use terra_cosmwasm::{ TerraQuerier, SwapResponse, TaxRateResponse, TaxCapResponse, ExchangeRatesResponse };
 ​
 ...
 ​
@@ -46,9 +48,10 @@ pub fn try_something<S: Storage, A: Api, Q: Querier>(
     offer: &Coin
 ) -> StdResult<HandleResponse> {
     let querier = TerraQuerier::new(&deps.querier);
-    let swap_rate: Coin = querier.query_swap(offer.clone(), "uusd")?;
-    let tax_cap: Uint128 = querier.query_tax_cap("")?;
-    let tax_rate: Uint128 = querier.query_tax_rate()?;
+    let swap_rate: SwapResponse = querier.query_swap(offer.clone(), "uusd")?;
+    let tax_cap: TaxCapResponse = querier.query_tax_cap("usdr")?;
+    let tax_rate: TaxRateResponse = querier.query_tax_rate()?;
+    let exchange_rates: ExchangeRatesResponse = querier.query_exchange_rates("uusd", vec!["uluna", "ukrw"])?;
     ...
 }
 ```
